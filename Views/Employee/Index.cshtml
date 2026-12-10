@@ -1,0 +1,137 @@
+﻿@model IEnumerable<EmployeeRegistrationForm.Models.EmployeeModel>
+
+@{
+    ViewData["Title"] = "Employees";
+    var departments = ViewBag.Departments as List<string> ?? new List<string>();
+    string? selectedDept = ViewBag.SelectedDepartment as string;
+    string? search = ViewBag.Search as string;
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Registered Employees</h2>
+        <a asp-action="Create" class="btn btn-primary">+ Add Employee</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Filter Bar -->
+    <form method="get" asp-action="Index" class="row g-2 mb-4">
+        <div class="col-md-5">
+            <input type="text" name="search" value="@search" class="form-control"
+                   placeholder="Search by name, email, or city..." />
+        </div>
+        <div class="col-md-4">
+            <select name="department" class="form-select">
+                <option value="">-- All Departments --</option>
+                @foreach (var dept in departments)
+                {
+                    <option value="@dept" selected="@(dept == selectedDept)">@dept</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary w-100">Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No employees found. <a asp-action="Create">Register the first employee</a>.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Location</th>
+                        <th>Experience</th>
+                        <th style="width: 170px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var emp in Model)
+                    {
+                        var collapseId = $"exp-row-{emp.Id}";
+                        <tr>
+                            <td class="fw-semibold">@emp.FullName</td>
+                            <td>@emp.Email</td>
+                            <td><span class="badge bg-secondary">@emp.DepartmentName</span></td>
+                            <td>@emp.City, @emp.State (@emp.Pincode)</td>
+                            <td>
+                                @if (emp.Experiences != null && emp.Experiences.Any())
+                                {
+                                    <button class="btn btn-sm btn-outline-info" type="button"
+                                            data-bs-toggle="collapse" data-bs-target="#@collapseId">
+                                        @emp.Experiences.Count @(emp.Experiences.Count == 1 ? "Role" : "Roles")
+                                    </button>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Fresher</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a asp-action="Edit" asp-route-id="@emp.Id" class="btn btn-sm btn-warning">
+                                        Edit
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@emp.Id" method="post"
+                                          onsubmit="return confirm('Delete @emp.FullName and all their experience records?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+
+                        @if (emp.Experiences != null && emp.Experiences.Any())
+                        {
+                            <tr class="collapse bg-light" id="@collapseId">
+                                <td colspan="6">
+                                    <div class="p-2">
+                                        <strong>Work Experience:</strong>
+                                        <ul class="mb-0 mt-1">
+                                            @foreach (var exp in emp.Experiences.OrderByDescending(x => x.StartDate))
+                                            {
+                                                <li>
+                                                    <strong>@exp.Designation</strong> at <em>@exp.CompanyName</em>
+                                                    (@exp.StartDate.ToString("MMM yyyy") – @(exp.EndDate.HasValue? exp.EndDate.Value.ToString("MMM yyyy") : "Present"))
+                                                    @if (!string.IsNullOrWhiteSpace(exp.JobDescription))
+                                                    {
+                                                        <div class="text-muted small">@exp.JobDescription</div>
+                                                    }
+                                                </li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

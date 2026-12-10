@@ -1,0 +1,231 @@
+﻿@model EmployeeRegistrationForm.Models.EmployeeModel
+
+@{
+    ViewData["Title"] = "Edit Employee";
+    var experiences = Model.Experiences?.ToList() ?? new List<EmployeeRegistrationForm.Models.EmployeeExperienceModel>();
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Edit Employee</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+    </div>
+
+    <form id="editEmployeeForm" asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="card mb-4">
+            <div class="card-header fw-semibold">Basic Details</div>
+            <div class="card-body row g-3">
+                <div class="col-md-6">
+                    <label asp-for="FullName" class="form-label"></label>
+                    <input asp-for="FullName" class="form-control" />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="DepartmentName" class="form-label">Department</label>
+                    <select id="DepartmentName" name="DepartmentName"
+                            data-selected="@Model.DepartmentName" class="form-select">
+                        <option value="">-- Select Department --</option>
+                    </select>
+                    <span asp-validation-for="DepartmentName" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Pincode" class="form-label"></label>
+                    <input asp-for="Pincode" class="form-control" />
+                    <span asp-validation-for="Pincode" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="City" class="form-label"></label>
+                    <input asp-for="City" class="form-control" />
+                    <span asp-validation-for="City" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="State" class="form-label"></label>
+                    <input asp-for="State" class="form-control" />
+                    <span asp-validation-for="State" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Country" class="form-label"></label>
+                    <input asp-for="Country" class="form-control" />
+                    <span asp-validation-for="Country" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dynamic Experiences Section -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Work Experiences</span>
+                <button type="button" id="addExperienceBtn" class="btn btn-sm btn-success">
+                    + Add Experience
+                </button>
+            </div>
+            <div class="card-body" id="experienceContainer">
+                @for (int i = 0; i < experiences.Count; i++)
+                {
+                    <div class="experience-item border rounded p-3 mb-3 position-relative">
+                        <input type="hidden" name="Experiences[@i].Id" value="@experiences[i].Id" data-field="Id" />
+                        <input type="hidden" name="Experiences[@i].EmployeeId" value="@Model.Id" data-field="EmployeeId" />
+
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-primary exp-number">Experience #@(i + 1)</span>
+                            <button type="button" class="btn btn-sm btn-outline-danger remove-exp-btn">Remove</button>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Company Name</label>
+                                <input type="text" name="Experiences[@i].CompanyName"
+                                       value="@experiences[i].CompanyName"
+                                       data-field="CompanyName" class="form-control" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Designation</label>
+                                <input type="text" name="Experiences[@i].Designation"
+                                       value="@experiences[i].Designation"
+                                       data-field="Designation" class="form-control" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Start Date</label>
+                                <input type="date" name="Experiences[@i].StartDate"
+                                       value="@experiences[i].StartDate.ToString("yyyy-MM-dd")"
+                                       data-field="StartDate" class="form-control" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">End Date</label>
+                                <input type="date" name="Experiences[@i].EndDate"
+                                       value="@(experiences[i].EndDate?.ToString("yyyy-MM-dd"))"
+                                       data-field="EndDate" class="form-control" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Job Description</label>
+                                <textarea name="Experiences[@i].JobDescription"
+                                      data-field="JobDescription" class="form-control"
+                                      rows="2">@experiences[i].JobDescription</textarea>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<!-- Template for New Experience Row -->
+<template id="experienceTemplate">
+    <div class="experience-item border rounded p-3 mb-3 position-relative">
+        <input type="hidden" data-field="Id" value="0" />
+        <input type="hidden" data-field="EmployeeId" value="@Model.Id" />
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="badge bg-primary exp-number">Experience</span>
+            <button type="button" class="btn btn-sm btn-outline-danger remove-exp-btn">Remove</button>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Company Name</label>
+                <input type="text" data-field="CompanyName" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Designation</label>
+                <input type="text" data-field="Designation" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Start Date</label>
+                <input type="date" data-field="StartDate" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">End Date</label>
+                <input type="date" data-field="EndDate" class="form-control" />
+            </div>
+            <div class="col-12">
+                <label class="form-label">Job Description</label>
+                <textarea data-field="JobDescription" class="form-control" rows="2"></textarea>
+            </div>
+        </div>
+    </div>
+</template>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const deptSelect = document.getElementById("DepartmentName");
+            if (deptSelect) {
+                const selectedDept = deptSelect.dataset.selected || "";
+                try {
+                    const res = await fetch("/Employee/GetDepartments");
+                    if (res.ok) {
+                        const departments = await res.json();
+                        departments.forEach(name => {
+                            const opt = document.createElement("option");
+                            opt.value = name;
+                            opt.textContent = name;
+                            if (name === selectedDept) opt.selected = true;
+                            deptSelect.appendChild(opt);
+                        });
+                    }
+                } catch (err) {
+                    console.error("Error loading departments:", err);
+                }
+            }
+
+            const container = document.getElementById("experienceContainer");
+            const addBtn = document.getElementById("addExperienceBtn");
+            const template = document.getElementById("experienceTemplate");
+            const form = document.getElementById("editEmployeeForm");
+
+            function reindexExperiences() {
+                const items = container.querySelectorAll(".experience-item");
+                items.forEach((item, index) => {
+                    const badge = item.querySelector(".exp-number");
+                    if (badge) badge.textContent = `Experience #${index + 1}`;
+
+                    item.querySelectorAll("[data-field]").forEach(input => {
+                        const fieldName = input.getAttribute("data-field");
+                        input.name = `Experiences[${index}].${fieldName}`;
+                    });
+                });
+            }
+
+            addBtn.addEventListener("click", () => {
+                const clone = template.content.cloneNode(true);
+                container.appendChild(clone);
+                reindexExperiences();
+            });
+
+            container.addEventListener("click", (e) => {
+                if (e.target.classList.contains("remove-exp-btn")) {
+                    e.target.closest(".experience-item").remove();
+                    reindexExperiences();
+                }
+            });
+
+            form.addEventListener("submit", () => {
+                reindexExperiences();
+            });
+
+            reindexExperiences();
+        });
+    </script>
+}

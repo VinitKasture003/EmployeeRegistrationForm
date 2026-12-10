@@ -1,0 +1,526 @@
+﻿@model EmployeeRegistrationForm.Models.EmployeeModel
+
+@{
+    ViewData["Title"] = "Register New Employee";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+            <!-- Page Header -->
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h3 class="fw-bold text-dark mb-1">Employee Registration</h3>
+                    <p class="text-muted small mb-0">Fill in the details below to add a new employee record.</p>
+                </div>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm shadow-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back to List
+                </a>
+            </div>
+
+            <form asp-action="Create" method="post" id="employeeCreateForm">
+                <!-- Section 1: Basic & Contact Info -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h6 class="fw-bold text-primary mb-0">
+                            <i class="bi bi-person-badge me-2"></i>Personal Details
+                        </h6>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="FullName" class="form-label fw-medium">Full Name <span class="text-danger">*</span></label>
+                                <input asp-for="FullName" class="form-control" placeholder="e.g. John Doe" />
+                                <span asp-validation-for="FullName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Email" class="form-label fw-medium">Email Address <span class="text-danger">*</span></label>
+                                <input asp-for="Email" class="form-control" placeholder="john.doe@example.com" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="DepartmentName" class="form-label fw-medium">Department <span class="text-danger">*</span></label>
+                                <select asp-for="DepartmentName" class="form-select" asp-items="ViewBag.Departments">
+                                    <option value="">-- Select Department --</option>
+                                </select>
+                                <span asp-validation-for="DepartmentName" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Address Information -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h6 class="fw-bold text-primary mb-0">
+                            <i class="bi bi-geo-alt me-2"></i>Address Details
+                        </h6>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label asp-for="Pincode" class="form-label fw-medium">Pincode <span class="text-danger">*</span></label>
+                                <input asp-for="Pincode" id="Pincode" class="form-control" maxlength="6" placeholder="e.g. 440001" />
+                                <div id="pincodeStatus" class="form-text">Enter 6-digit PIN to auto-fill.</div>
+                                <span asp-validation-for="Pincode" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label asp-for="Country" class="form-label fw-medium">Country <span class="text-danger">*</span></label>
+                                <select asp-for="Country" class="form-select" id="Country">
+                                    <option value="">Select Country</option>
+                                </select>
+                                <span asp-validation-for="Country" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label asp-for="State" class="form-label fw-medium">State <span class="text-danger">*</span></label>
+                                <select asp-for="State" class="form-select" id="State">
+                                    <option value="">Select State</option>
+                                </select>
+                                <span asp-validation-for="State" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label asp-for="City" class="form-label fw-medium">City <span class="text-danger">*</span></label>
+                                <select asp-for="City" class="form-select" id="City">
+                                    <option value="">Select City</option>
+                                </select>
+                                <span asp-validation-for="City" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Work Experience -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h6 class="fw-bold text-primary mb-0">
+                            <i class="bi bi-briefcase me-2"></i>Work Experience
+                        </h6>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium small" for="expCompany">Company Name</label>
+                                <input type="text" id="expCompany" class="form-control form-control-sm" placeholder="e.g. Acme Corp" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium small" for="expRole">Designation</label>
+                                <input type="text" id="expRole" class="form-control form-control-sm" placeholder="e.g. Senior Software Engineer" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-medium small" for="expStartDate">Start Date</label>
+                                <input type="date" id="expStartDate" class="form-control form-control-sm" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-medium small" for="expEndDate">End Date</label>
+                                <input type="date" id="expEndDate" class="form-control form-control-sm" />
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                <div class="form-check mb-1">
+                                    <input type="checkbox" id="expIsCurrent" class="form-check-input" />
+                                    <label class="form-check-label small" for="expIsCurrent">Currently working here</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-medium small" for="expDescription">Job Description</label>
+                                <textarea id="expDescription" class="form-control form-control-sm" rows="2" placeholder="Brief details about responsibilities..."></textarea>
+                            </div>
+                            <div class="col-12 d-flex justify-content-end">
+                                <button type="button" id="addExperienceBtn" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-plus-lg me-1"></i>Add Experience
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="expFeedback" class="form-text text-danger mb-3"></div>
+                        <div id="experienceHiddenInputs"></div>
+                        <!-- Temporary UI List -->
+                        <div class="table-responsive">
+                            <table class="table table-bordered align-middle mb-0" id="experienceTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Company</th>
+                                        <th>Designation</th>
+                                        <th>Duration</th>
+                                        <th>Description</th>
+                                        <th style="width: 90px;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="experienceListBody">
+                                    <tr id="emptyExpRow">
+                                        <td colspan="5" class="text-center text-muted py-3">
+                                            No experience added yet.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Hidden inputs generated for MVC model binding on form submit -->
+                        <div id="experienceHiddenInputs"></div>
+                    </div>
+                </div>
+                <div id="formValidationSummary" class="alert alert-danger d-none mb-3" role="alert"></div>
+                <!-- Form Actions -->
+                <div class="d-flex justify-content-end gap-2 mb-5">
+                    <button type="reset" class="btn btn-light border px-4">Reset</button>
+                    <button type="submit" class="btn btn-primary px-4 shadow-sm">
+                        <i class="bi bi-check-circle me-1"></i> Save Employee
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        const STORAGE_KEY = "employee_registration_draft_v2";
+        const form = document.getElementById("employeeCreateForm");
+        const pinStatus = document.getElementById("pincodeStatus");
+        const expTbody = document.getElementById("experienceListBody");
+        const expHidden = document.getElementById("experienceHiddenInputs");
+        const expFeedback = document.getElementById("expFeedback");
+        const summaryEl = document.getElementById("formValidationSummary");
+
+        let draft = loadDraft();
+        restoreForm();
+        bindEvents();
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            const select = document.getElementById("DepartmentName");
+            if (!select) return;
+
+            try {
+                const response = await fetch("/Employee/GetDepartments");
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                const departments = await response.json();
+
+                departments.forEach(name => {
+                    const option = document.createElement("option");
+                    option.value = name;
+                    option.textContent = name;
+                    select.appendChild(option);
+                });
+            } catch (err) {
+                console.error("Failed to load departments:", err);
+            }
+        });
+
+        function val(id) {
+            return (document.getElementById(id)?.value || "").trim();
+        }
+
+        function setVal(id, value) {
+            const el = document.getElementById(id);
+            if (!el || value == null) return;
+            if (el.tagName === "SELECT") {
+                const match = Array.from(el.options).find(o => o.value.toLowerCase() === String(value).toLowerCase());
+                if (match) el.value = match.value;
+                else if (String(value).trim() !== "") el.add(new Option(value, value, true, true));
+                return;
+            }
+            el.value = value;
+        }
+
+        function emptyDraft() {
+            return {
+                fullName: "",
+                email: "",
+                departmentName: "",
+                pincode: "",
+                country: "",
+                state: "",
+                city: "",
+                experiences: []
+            };
+        }
+
+        function loadDraft() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+                if (!parsed || typeof parsed !== "object") return emptyDraft();
+                return {
+                    ...emptyDraft(),
+                    ...parsed,
+                    experiences: Array.isArray(parsed.experiences) ? parsed.experiences : []
+                };
+            } catch {
+                return emptyDraft();
+            }
+        }
+
+        function saveDraft() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+        }
+
+        function clearDraft() {
+            localStorage.removeItem(STORAGE_KEY);
+        }
+
+        function captureForm() {
+            draft.fullName = val("FullName");
+            draft.email = val("Email");
+            draft.departmentName = val("DepartmentName");
+            draft.pincode = val("Pincode");
+            draft.country = val("Country");
+            draft.state = val("State");
+            draft.city = val("City");
+            saveDraft();
+        }
+
+        function restoreForm() {
+            setVal("FullName", draft.fullName);
+            setVal("Email", draft.email);
+            setVal("DepartmentName", draft.departmentName);
+            setVal("Pincode", draft.pincode);
+            setVal("Country", draft.country);
+            setVal("State", draft.state);
+            setVal("City", draft.city);
+            renderExperiences();
+        }
+
+        function appendHidden(name, value) {
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = name;
+            input.value = value ?? "";
+            expHidden.appendChild(input);
+        }
+
+        function syncExperienceInputs() {
+            if (!expHidden) return;
+            expHidden.innerHTML = "";
+            draft.experiences.forEach((exp, i) => {
+                appendHidden(`Experiences[${i}].CompanyName`, exp.companyName);
+                appendHidden(`Experiences[${i}].Designation`, exp.designation);
+                appendHidden(`Experiences[${i}].StartDate`, exp.startDate);
+                appendHidden(`Experiences[${i}].EndDate`, exp.endDate);
+                appendHidden(`Experiences[${i}].JobDescription`, exp.jobDescription);
+            });
+        }
+
+        function renderExperiences() {
+            if (!draft.experiences.length) {
+                expTbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-3">No experience added yet.</td></tr>`;
+            } else {
+                expTbody.innerHTML = draft.experiences.map((exp, i) => {
+                    const duration = exp.endDate ? `${exp.startDate} – ${exp.endDate}` : `${exp.startDate} – Present`;
+                    return `<tr>
+                        <td>${escapeHtml(exp.companyName)}</td>
+                        <td>${escapeHtml(exp.designation)}</td>
+                        <td>${escapeHtml(duration)}</td>
+                        <td>${escapeHtml(exp.jobDescription)}</td>
+                        <td><button type="button" class="btn btn-sm btn-outline-danger" data-remove="${i}">Remove</button></td>
+                    </tr>`;
+                }).join("");
+            }
+            syncExperienceInputs();
+        }
+
+        //just in case if someone tries to inject a script
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function validateEmployeeForm(formEl) {
+            const errors = [];
+            let firstInvalidEl = null;
+
+            const fields = {
+                fullName: formEl.querySelector('[name="FullName"]'),
+                email: formEl.querySelector('[name="Email"]'),
+                department: formEl.querySelector('[name="DepartmentName"]'),
+                pincode: formEl.querySelector('[name="Pincode"]'),
+                country: formEl.querySelector('[name="Country"]'),
+                state: formEl.querySelector('[name="State"]'),
+                city: formEl.querySelector('[name="City"]')
+            };
+
+            Object.values(fields).forEach(el => el?.classList.remove("is-invalid"));
+
+            const fail = (el, msg) => {
+                if (!el) return;
+                el.classList.add("is-invalid");
+                errors.push(msg);
+                if (!firstInvalidEl) firstInvalidEl = el;
+            };
+
+            const fullName = fields.fullName?.value.trim() || "";
+            const email = fields.email?.value.trim() || "";
+            const departmentName = fields.department?.value.trim() || "";
+            const pincode = (fields.pincode?.value || "").replace(/\D/g, "");
+            const country = fields.country?.value.trim() || "";
+            const state = fields.state?.value.trim() || "";
+            const city = fields.city?.value.trim() || "";
+
+            const emailRegex = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/;
+
+            if (!fullName) fail(fields.fullName, "Full Name is required.");
+            else if (fullName.length > 50) fail(fields.fullName, "Full Name cannot exceed 50 characters.");
+
+            if (!email) fail(fields.email, "Email Address is required.");
+            else if (!emailRegex.test(email)) fail(fields.email, "Please enter a valid Email Address.");
+            else if (email.length > 50) fail(fields.email, "Email Address cannot exceed 50 characters.");
+
+            if (!departmentName) fail(fields.department, "Please select a Department.");
+
+            if (!pincode) fail(fields.pincode, "Pincode is required.");
+            else if (pincode.length !== 6) fail(fields.pincode, "Pincode must be a 6-digit number.");
+
+            if (!country) fail(fields.country, "Country is required.");
+            if (!state) fail(fields.state, "State is required.");
+            if (!city) fail(fields.city, "City is required.");
+
+            return { isValid: errors.length === 0, errors, firstInvalidEl };
+        }
+
+        function renderValidationSummary(errors) {
+            if (!summaryEl) return;
+            if (!errors.length) {
+                summaryEl.classList.add("d-none");
+                summaryEl.innerHTML = "";
+                return;
+            }
+            summaryEl.classList.remove("d-none");
+            summaryEl.innerHTML = `
+                <strong>Please fix the following before saving:</strong>
+                <ul class="mb-0 mt-1">
+                    ${errors.map(err => `<li>${escapeHtml(err)}</li>`).join("")}
+                </ul>`;
+        }
+
+        async function lookupPincode(pin) {
+            pinStatus.textContent = "Looking up PIN code...";
+            pinStatus.className = "form-text text-muted";
+
+            try {
+                const res = await fetch(`/Employee/LookupPincode?pincode=${encodeURIComponent(pin)}`);
+                const payload = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    pinStatus.textContent = payload.message || "PIN code not found.";
+                    pinStatus.className = "form-text text-danger";
+                    return;
+                }
+
+                const location = Array.isArray(payload) ? payload[0] : payload;
+                if (!location) {
+                    pinStatus.textContent = "PIN code not found.";
+                    pinStatus.className = "form-text text-danger";
+                    return;
+                }
+
+                setVal("Country", location.country);
+                setVal("State", location.state);
+                setVal("City", location.city);
+                captureForm();
+                pinStatus.textContent = `Auto-filled: ${location.city}, ${location.state}`;
+                pinStatus.className = "form-text text-success";
+            } catch {
+                pinStatus.textContent = "Unable to fetch location right now.";
+                pinStatus.className = "form-text text-danger";
+            }
+        }
+
+        function bindEvents() {
+            if (!form) return;
+
+            form.addEventListener("input", captureForm);
+            form.addEventListener("change", captureForm);
+
+            document.getElementById("expIsCurrent")?.addEventListener("change", (e) => {
+                const end = document.getElementById("expEndDate");
+                end.disabled = e.target.checked;
+                if (e.target.checked) end.value = "";
+            });
+
+            document.getElementById("addExperienceBtn")?.addEventListener("click", () => {
+                const isCurrent = document.getElementById("expIsCurrent").checked;
+                const exp = {
+                    companyName: val("expCompany"),
+                    designation: val("expRole"),
+                    startDate: val("expStartDate"),
+                    endDate: isCurrent ? "" : val("expEndDate"),
+                    jobDescription: val("expDescription")
+                };
+
+                const error =
+                    !exp.companyName ? "Company name is required." :
+                    !exp.designation ? "Designation is required." :
+                    !exp.startDate ? "Start date is required." :
+                    (!isCurrent && !exp.endDate) ? "End date is required unless currently working here." :
+                    (!isCurrent && exp.endDate < exp.startDate) ? "End date cannot be earlier than start date." :
+                    "";
+
+                if (error) {
+                    expFeedback.textContent = error;
+                    return;
+                }
+
+                expFeedback.textContent = "";
+                draft.experiences.push(exp);
+                saveDraft();
+                renderExperiences();
+
+                ["expCompany", "expRole", "expStartDate", "expEndDate", "expDescription"].forEach(id => {
+                    document.getElementById(id).value = "";
+                });
+                document.getElementById("expIsCurrent").checked = false;
+                document.getElementById("expEndDate").disabled = false;
+            });
+
+            expTbody?.addEventListener("click", (e) => {
+                const btn = e.target.closest("[data-remove]");
+                if (!btn) return;
+                draft.experiences.splice(Number(btn.dataset.remove), 1);
+                saveDraft();
+                renderExperiences();
+            });
+
+            form.addEventListener("submit", (e) => {
+                captureForm();
+                syncExperienceInputs();
+
+                const result = validateEmployeeForm(form);
+                renderValidationSummary(result.errors);
+
+                if (!result.isValid) {
+                    e.preventDefault();
+                    result.firstInvalidEl?.focus();
+                    result.firstInvalidEl?.scrollIntoView({ behavior: "smooth", block: "center" });
+                    return;
+                }
+
+                clearDraft();
+            });
+
+            form.addEventListener("reset", () => {
+                setTimeout(() => {
+                    draft = emptyDraft();
+                    clearDraft();
+                    renderExperiences();
+                    renderValidationSummary([]);
+                    form.querySelectorAll(".is-invalid").forEach(el => el.classList.remove("is-invalid"));
+                    pinStatus.textContent = "Enter 6-digit PIN to auto-fill.";
+                    pinStatus.className = "form-text";
+                }, 0);
+            });
+
+            document.getElementById("Pincode")?.addEventListener("input", (e) => {
+                const input = e.target;
+                input.value = input.value.replace(/\D/g, "");
+                if (input.value.length === 6) lookupPincode(input.value);
+            });
+        }
+    </script>
+}
